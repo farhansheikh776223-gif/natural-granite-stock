@@ -1,0 +1,75 @@
+name: Build Standalone Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Apply Permanent App Logo to Android Launcher Icons
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = "www/icons/icon-512.png"
+          if os.path.exists(src):
+              img = Image.open(src).convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              res_dir = "android/app/src/main/res"
+              for folder, px in sizes.items():
+                  out_dir = os.path.join(res_dir, folder)
+                  os.makedirs(out_dir, exist_ok=True)
+                  resized = img.resize((px, px), Image.LANCZOS)
+                  resized.save(os.path.join(out_dir, "ic_launcher.png"))
+                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+                  fg = img.resize((int(px * 1.5), int(px * 1.5)), Image.LANCZOS)
+                  fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+              print("Applied permanent Natural Granite logo to all Android launcher icons!")
+          PYEOF
+
+      - name: Sync Web App into Android Project
+        run: npx cap sync android
+
+      - name: Build Standalone APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Natural-Granite-Stock.apk
+
+      - name: Upload Downloadable Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Natural-Granite-Stock-APK
+          path: Natural-Granite-Stock.apk
+          retention-days: 90
