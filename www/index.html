@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Natural Granite Stock</title>
+
+  <!-- Standalone App / iPhone & Android Meta Tags -->
+  <meta name="theme-color" content="#991b1b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NG Stock" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Permanent App Logo -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    :root {
+      --primary: #991b1b;
+      --primary-dark: #7f1d1d;
+      --primary-light: #fef2f2;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overscroll-behavior-y: contain;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= LOGIN SCREEN ================= */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      background: linear-gradient(160deg, #991b1b 0%, #450a0a 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+    .login-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(153, 27, 27, 0.25);
+      margin-bottom: 14px;
+      background: #991b1b;
+    }
+    .login-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: 0.2px;
+    }
+    .login-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 22px;
+    }
+    .field-label {
+      display: block;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 16px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s;
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { background: var(--primary-dark); transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-err {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    /* ================= MAIN APP HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-btn:active { background: rgba(255, 255, 255, 0.26); }
+    .icon-btn.spinning .spin-icon {
+      display: inline-block;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ================= STATUS BAR ================= */
+    .status-strip {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .status-live { background: var(--ok-bg); color: var(--ok); }
+    .status-offline { background: var(--warn-bg); color: var(--warn); }
+
+    /* ================= SEARCH & CATEGORY FILTER ================= */
+    .controls-wrap {
+      position: sticky;
+      top: calc(env(safe-area-inset-top, 0px) + 62px);
+      z-index: 20;
+      background: var(--bg);
+      padding: 10px 14px 8px;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 38px 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      background: #fff;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: #e5e7eb;
+      color: #374151;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cat-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ================= STOCK LIST ================= */
+    .summary-row {
+      padding: 2px 16px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stock-list {
+      padding: 0 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .stock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .stock-info { min-width: 0; flex: 1; }
+    .stock-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .stock-meta {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .extra-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    .stock-qty-box {
+      text-align: right;
+      flex-shrink: 0;
+      min-width: 78px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .stock-qty-box.zero {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .stock-qty-box.low {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .qty-num {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .qty-unit {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ================= ADMIN MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .close-btn {
+      border: none;
+      background: #f3f4f6;
+      color: #374151;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-staff-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 16px;
+    }
+    .add-staff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .staff-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .staff-meta { min-width: 0; }
+    .staff-name { font-size: 14px; font-weight: 700; }
+    .staff-code {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .staff-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-sm {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-block { background: var(--warn-bg); color: var(--warn); }
+    .btn-unblock { background: var(--ok-bg); color: var(--ok); }
+    .btn-delete { background: var(--danger-bg); color: var(--danger); }
+    .badge-role {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      margin-left: 5px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .badge-blocked {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      margin-left: 5px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <img src="icons/icon-192.png" alt="Natural Granite" class="login-logo" />
+      <h1 class="login-title">NATURAL GRANITE</h1>
+      <p class="login-sub">Live Stock Viewer</p>
+
+      <label class="field-label" for="accessCodeInput">Access Code</label>
+      <input
+        id="accessCodeInput"
+        class="text-input"
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        placeholder="Enter Owner or Staff Code"
+      />
+      <button id="loginBtn" class="btn-primary">Sign In</button>
+      <div id="loginError" class="login-err hidden"></div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN STOCK APP ================= -->
+  <section id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img src="icons/icon-192.png" alt="NG" class="brand-logo" />
+          <div class="brand-text">
+            <h1>NATURAL GRANITE</h1>
+            <small id="userSubtitle">Stock Only</small>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="adminBtn" class="icon-btn hidden" title="Manage Staff Access">Staff</button>
+          <button id="refreshBtn" class="icon-btn" title="Refresh Stock">
+            <span class="spin-icon">↻</span> Refresh
+          </button>
+          <button id="logoutBtn" class="icon-btn" title="Sign Out">Exit</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <span id="syncStatusPill" class="status-pill status-live">● Live</span>
+      <span id="lastUpdatedText">Updated: --</span>
+    </div>
+
+    <div class="controls-wrap">
+      <div class="search-box">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search any stock item..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-search hidden" aria-label="Clear search">×</button>
+      </div>
+      <div id="categoryBar" class="cat-bar"></div>
+    </div>
+
+    <div class="summary-row">
+      <span id="showingCount">0 items</span>
+      <span id="activeCategoryLabel">All Categories</span>
+    </div>
+
+    <main id="stockList" class="stock-list"></main>
+  </section>
+
+  <!-- ================= ADMIN STAFF CONTROL MODAL ================= -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Admin: Staff Access Control</h2>
+        <button id="closeAdminBtn" class="close-btn">×</button>
+      </div>
+
+      <div class="add-staff-box">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Add New Staff Member</div>
+        <div class="add-staff-grid">
+          <input id="newStaffName" class="text-input" style="padding:10px;" type="text" placeholder="Staff Name (e.g. Ravi)" />
+          <input id="newStaffCode" class="text-input" style="padding:10px;" type="text" autocapitalize="characters" placeholder="Code (e.g. RAVI-101)" />
+        </div>
+        <button id="addStaffBtn" class="btn-primary" style="margin-top:0;padding:11px;font-size:14px;">+ Add Staff Access</button>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:8px;text-transform:uppercase;">
+        Registered Users (Tap Block or Remove anytime)
+      </div>
+      <div id="staffListContainer"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app-config.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        CODE: "NG_STOCK_ACCESS_CODE",
+        USER: "NG_STOCK_USER_META",
+        CACHE: "NG_STOCK_LAST_PAYLOAD",
+        SYNCED_AT: "NG_STOCK_LAST_SYNCED_AT",
+      };
+
+      const cfg = window.NG_APP_CONFIG || {};
+      const SUPABASE_URL = (cfg.supabaseUrl || "").replace(/\/+$/, "");
+      const SUPABASE_ANON = cfg.supabaseAnonKey || "";
+
+      let state = {
+        code: localStorage.getItem(STORAGE_KEYS.CODE) || "",
+        user: safeParse(localStorage.getItem(STORAGE_KEYS.USER), null),
+        payload: safeParse(localStorage.getItem(STORAGE_KEYS.CACHE), { categories: [], items: [] }),
+        syncedAt: localStorage.getItem(STORAGE_KEYS.SYNCED_AT) || "",
+        selectedCategory: "ALL",
+        searchQuery: "",
+        isOfflineView: false,
+      };
+
+      const els = {
+        loginScreen: document.getElementById("loginScreen"),
+        appScreen: document.getElementById("appScreen"),
+        accessCodeInput: document.getElementById("accessCodeInput"),
+        loginBtn: document.getElementById("loginBtn"),
+        loginError: document.getElementById("loginError"),
+        userSubtitle: document.getElementById("userSubtitle"),
+        adminBtn: document.getElementById("adminBtn"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        syncStatusPill: document.getElementById("syncStatusPill"),
+        lastUpdatedText: document.getElementById("lastUpdatedText"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        categoryBar: document.getElementById("categoryBar"),
+        showingCount: document.getElementById("showingCount"),
+        activeCategoryLabel: document.getElementById("activeCategoryLabel"),
+        stockList: document.getElementById("stockList"),
+        adminModal: document.getElementById("adminModal"),
+        closeAdminBtn: document.getElementById("closeAdminBtn"),
+        newStaffName: document.getElementById("newStaffName"),
+        newStaffCode: document.getElementById("newStaffCode"),
+        addStaffBtn: document.getElementById("addStaffBtn"),
+        staffListContainer: document.getElementById("staffListContainer"),
+        toast: document.getElementById("toast"),
+      };
+
+      function safeParse(str, fallback) {
+        try { return str ? JSON.parse(str) : fallback; } catch (_) { return fallback; }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 2600);
+      }
+
+      function formatDateTime(isoStr) {
+        if (!isoStr) return "Not synced yet";
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "Unknown";
+        return d.toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        });
+      }
+
+      function formatQty(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return "0";
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+      }
+
+      async function callRpc(fnName, params) {
+        if (!SUPABASE_URL || SUPABASE_URL.includes("PASTE_YOUR_") || !SUPABASE_ANON || SUPABASE_ANON.includes("PASTE_YOUR_")) {
+          throw new Error("App is not configured yet. Please paste Supabase URL & Key in app-config.js.");
+        }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON,
+            Authorization: `Bearer ${SUPABASE_ANON}`,
+          },
+          body: JSON.stringify(params || {}),
+        });
+        if (!res.ok) {
+          throw new Error(`Server error (${res.status})`);
+        }
+        return await res.json();
+      }
+
+      function clearSessionAndShowLogin(message) {
+        localStorage.removeItem(STORAGE_KEYS.CODE);
+        localStorage.removeItem(STORAGE_KEYS.USER);
+        localStorage.removeItem(STORAGE_KEYS.CACHE);
+        localStorage.removeItem(STORAGE_KEYS.SYNCED_AT);
+        state.code = "";
+        state.user = null;
+        state.payload = { categories: [], items: [] };
+        state.syncedAt = "";
+        els.adminModal.classList.add("hidden");
+        els.appScreen.classList.add("hidden");
+        els.loginScreen.classList.remove("hidden");
+        if (message) {
+          els.loginError.textContent = message;
+          els.loginError.classList.remove("hidden");
+        } else {
+          els.loginError.classList.add("hidden");
+        }
+      }
+
+      function showAppScreen() {
+        els.loginScreen.classList.add("hidden");
+        els.appScreen.classList.remove("hidden");
+        const roleLabel = state.user && state.user.role === "admin" ? "Owner (Admin)" : "Staff";
+        els.userSubtitle.textContent = state.user ? `${state.user.name} • ${roleLabel}` : "Stock Only";
+        if (state.user && state.user.role === "admin") {
+          els.adminBtn.classList.remove("hidden");
+        } else {
+          els.adminBtn.classList.add("hidden");
+        }
+        renderStatus();
+        renderCategories();
+        renderStockList();
+      }
+
+      function renderStatus() {
+        if (state.isOfflineView) {
+          els.syncStatusPill.className = "status-pill status-offline";
+          els.syncStatusPill.textContent = "● Offline Saved Copy";
+        } else {
+          els.syncStatusPill.className = "status-pill status-live";
+          els.syncStatusPill.textContent = "● Up to Date";
+        }
+        els.lastUpdatedText.textContent = "Stock Updated: " + formatDateTime(state.syncedAt);
+      }
+
+      function renderCategories() {
+        const items = Array.isArray(state.payload.items) ? state.payload.items : [];
+        const cats = Array.isArray(state.payload.categories) ? state.payload.categories : [];
+        const allCats = ["ALL", ...cats];
+
+        els.categoryBar.innerHTML = allCats
+          .map((cat) => {
+            const isActive = state.selectedCategory === cat;
+            const count =
+              cat === "ALL"
+                ? items.length
+                : items.filter((i) => i.category === cat).length;
+            const label = cat === "ALL" ? `All (${count})` : `${cat} (${count})`;
+            return `<button class="cat-pill ${isActive ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+          })
+          .join("");
+      }
+
+      function renderStockList() {
+        const items = Array.isArray(state.payload.items) ? state.payload.items : [];
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = items.filter((item) => {
+          if (state.selectedCategory !== "ALL" && item.category !== state.selectedCategory) {
+            return false;
+          }
+          if (!q) return true;
+          return (
+            String(item.name || "").toLowerCase().includes(q) ||
+            String(item.category || "").toLowerCase().includes(q) ||
+            String(item.shadeNo || "").toLowerCase().includes(q)
+          );
+        });
+
+        els.showingCount.textContent = `${filtered.length} of ${items.length} items`;
+        els.activeCategoryLabel.textContent =
+          state.selectedCategory === "ALL" ? "All Categories" : state.selectedCategory;
+
+        if (filtered.length === 0) {
+          els.stockList.innerHTML = `<div class="empty-state">No matching stock items found.</div>`;
+          return;
+        }
+
+        els.stockList.innerHTML = filtered
+          .map((item) => {
+            const qty = Number(item.stock) || 0;
+            const boxClass = qty <= 0 ? "zero" : qty <= 5 ? "low" : "";
+            const extras = [];
+            if (item.stockPcs !== undefined && item.stockPcs !== null) {
+              extras.push(`Pcs: ${formatQty(item.stockPcs)}`);
+            }
+            if (item.shadeNo) {
+              extras.push(`Shade: ${escapeHtml(item.shadeNo)}`);
+            }
+            return `
+              <div class="stock-card">
+                <div class="stock-info">
+                  <div class="stock-name">${escapeHtml(item.name)}</div>
+                  <div class="stock-meta">
+                    <span class="cat-tag">${escapeHtml(item.category || "General")}</span>
+                    ${extras.map((e) => `<span class="extra-tag">${e}</span>`).join("")}
+                  </div>
+                </div>
+                <div class="stock-qty-box ${boxClass}">
+                  <div class="qty-num">${formatQty(qty)}</div>
+                  <div class="qty-unit">${escapeHtml(item.unit || "Pcs")}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      async function syncFromCloud(showFeedback) {
+        if (!state.code) return;
+        els.refreshBtn.classList.add("spinning");
+        try {
+          const data = await callRpc("ng_login_and_get_stock", { p_code: state.code });
+          if (!data || !data.authorized) {
+            clearSessionAndShowLogin(
+              (data && data.message) || "Your access has been revoked by the Admin."
+            );
+            return;
+          }
+          state.user = { name: data.user_name, role: data.role };
+          state.payload = data.payload || { categories: [], items: [] };
+          state.syncedAt = data.synced_at || "";
+          state.isOfflineView = false;
+
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(state.user));
+          localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(state.payload));
+          localStorage.setItem(STORAGE_KEYS.SYNCED_AT, state.syncedAt);
+
+          showAppScreen();
+          if (showFeedback) showToast("Stock refreshed!");
+        } catch (err) {
+          // No internet on phone: show last cached stock seamlessly
+          state.isOfflineView = true;
+          if (state.user) {
+            showAppScreen();
+            if (showFeedback) showToast("Offline — showing last saved stock");
+          } else {
+            els.loginError.textContent = err.message || "Could not connect. Check internet.";
+            els.loginError.classList.remove("hidden");
+          }
+        } finally {
+          els.refreshBtn.classList.remove("spinning");
+        }
+      }
+
+      // ================= LOGIN HANDLER =================
+      async function handleLogin() {
+        const code = els.accessCodeInput.value.trim();
+        if (!code) {
+          els.loginError.textContent = "Please enter your Access Code.";
+          els.loginError.classList.remove("hidden");
+          return;
+        }
+        els.loginBtn.disabled = true;
+        els.loginBtn.textContent = "Checking...";
+        els.loginError.classList.add("hidden");
+        try {
+          const data = await callRpc("ng_login_and_get_stock", { p_code: code });
+          if (!data || !data.authorized) {
+            els.loginError.textContent = (data && data.message) || "Invalid access code.";
+            els.loginError.classList.remove("hidden");
+            return;
+          }
+          state.code = code;
+          state.user = { name: data.user_name, role: data.role };
+          state.payload = data.payload || { categories: [], items: [] };
+          state.syncedAt = data.synced_at || "";
+          state.isOfflineView = false;
+
+          localStorage.setItem(STORAGE_KEYS.CODE, state.code);
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(state.user));
+          localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(state.payload));
+          localStorage.setItem(STORAGE_KEYS.SYNCED_AT, state.syncedAt);
+
+          showAppScreen();
+          showToast(`Welcome, ${state.user.name}!`);
+        } catch (err) {
+          els.loginError.textContent = err.message || "Unable to connect. Check internet.";
+          els.loginError.classList.remove("hidden");
+        } finally {
+          els.loginBtn.disabled = false;
+          els.loginBtn.textContent = "Sign In";
+        }
+      }
+
+      // ================= ADMIN STAFF PANEL =================
+      async function loadStaffList() {
+        els.staffListContainer.innerHTML = `<div style="padding:14px;text-align:center;color:#6b7280;font-size:13px;">Loading users...</div>`;
+        try {
+          const res = await callRpc("ng_admin_list_users", { p_admin_code: state.code });
+          if (!res || !res.ok) {
+            els.staffListContainer.innerHTML = `<div class="login-err">${escapeHtml((res && res.error) || "Access denied")}</div>`;
+            return;
+          }
+          const users = Array.isArray(res.users) ? res.users : [];
+          if (users.length === 0) {
+            els.staffListContainer.innerHTML = `<div class="empty-state">No users found.</div>`;
+            return;
+          }
+          els.staffListContainer.innerHTML = users
+            .map((u) => {
+              const isAdmin = u.role === "admin";
+              const seen = u.last_seen ? `Last active: ${formatDateTime(u.last_seen)}` : "Never logged in yet";
+              return `
+                <div class="staff-row">
+                  <div class="staff-meta">
+                    <div class="staff-name">
+                      ${escapeHtml(u.name)}
+                      ${isAdmin ? '<span class="badge-role">Admin</span>' : ""}
+                      ${!u.is_active ? '<span class="badge-blocked">Blocked</span>' : ""}
+                    </div>
+                    <div class="staff-code">Code: ${escapeHtml(u.access_code)}</div>
+                    <div style="font-size:11px;color:#6b7280;margin-top:2px;">${escapeHtml(seen)}</div>
+                  </div>
+                  ${
+                    isAdmin
+                      ? ""
+                      : `<div class="staff-actions">
+                          <button class="btn-sm ${u.is_active ? "btn-block" : "btn-unblock"}" data-action="toggle" data-id="${escapeHtml(u.id)}" data-active="${u.is_active ? "false" : "true"}">
+                            ${u.is_active ? "Block" : "Unblock"}
+                          </button>
+                          <button class="btn-sm btn-delete" data-action="delete" data-id="${escapeHtml(u.id)}" data-name="${escapeHtml(u.name)}">
+                            Remove
+                          </button>
+                        </div>`
+                  }
+                </div>
+              `;
+            })
+            .join("");
+        } catch (err) {
+          els.staffListContainer.innerHTML = `<div class="login-err">Need internet to manage staff.</div>`;
+        }
+      }
+
+      // ================= EVENT LISTENERS =================
+      els.loginBtn.addEventListener("click", handleLogin);
+      els.accessCodeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleLogin();
+      });
+
+      els.refreshBtn.addEventListener("click", () => syncFromCloud(true));
+
+      els.logoutBtn.addEventListener("click", () => {
+        if (confirm("Sign out from this phone?")) {
+          clearSessionAndShowLogin("");
+        }
+      });
+
+      els.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        els.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderStockList();
+      });
+
+      els.clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.add("hidden");
+        renderStockList();
+      });
+
+      els.categoryBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+        state.selectedCategory = btn.getAttribute("data-cat") || "ALL";
+        renderCategories();
+        renderStockList();
+      });
+
+      els.adminBtn.addEventListener("click", () => {
+        els.adminModal.classList.remove("hidden");
+        loadStaffList();
+      });
+      els.closeAdminBtn.addEventListener("click", () => {
+        els.adminModal.classList.add("hidden");
+      });
+
+      els.addStaffBtn.addEventListener("click", async () => {
+        const name = els.newStaffName.value.trim();
+        const code = els.newStaffCode.value.trim();
+        if (!name || code.length < 3) {
+          showToast("Enter staff name & code (min 3 letters)");
+          return;
+        }
+        els.addStaffBtn.disabled = true;
+        try {
+          const res = await callRpc("ng_admin_add_staff", {
+            p_admin_code: state.code,
+            p_name: name,
+            p_staff_code: code,
+          });
+          if (!res || !res.ok) {
+            showToast((res && res.error) || "Could not add staff");
+          } else {
+            els.newStaffName.value = "";
+            els.newStaffCode.value = "";
+            showToast(`Added ${name} (${code})`);
+            loadStaffList();
+          }
+        } catch (err) {
+          showToast("Offline — cannot add staff right now");
+        } finally {
+          els.addStaffBtn.disabled = false;
+        }
+      });
+
+      els.staffListContainer.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        if (action === "toggle") {
+          const nextActive = btn.getAttribute("data-active") === "true";
+          const res = await callRpc("ng_admin_toggle_staff", {
+            p_admin_code: state.code,
+            p_user_id: id,
+            p_active: nextActive,
+          });
+          if (res && res.ok) {
+            showToast(nextActive ? "Staff unblocked" : "Staff blocked immediately");
+            loadStaffList();
+          }
+        } else if (action === "delete") {
+          const nm = btn.getAttribute("data-name") || "this staff member";
+          if (!confirm(`Permanently remove ${nm}'s access?`)) return;
+          const res = await callRpc("ng_admin_delete_staff", {
+            p_admin_code: state.code,
+            p_user_id: id,
+          });
+          if (res && res.ok) {
+            showToast("Staff access removed");
+            loadStaffList();
+          }
+        }
+      });
+
+      // Auto-refresh whenever the user switches back to the app
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.code) {
+          syncFromCloud(false);
+        }
+      });
+
+      // Register Service Worker for offline standalone launch
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // Boot
+      if (state.code && state.user) {
+        showAppScreen();
+        syncFromCloud(false);
+      } else {
+        els.loginScreen.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>

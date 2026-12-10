@@ -1,0 +1,8 @@
+{
+  "appId": "com.naturalgranite.stock",
+  "appName": "Natural Granite Stock",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
