@@ -31,6 +31,7 @@ jobs:
 
       - name: Apply Permanent App Logo to Android Launcher Icons
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
           python3 - << 'PYEOF'
           import os
           from PIL import Image
