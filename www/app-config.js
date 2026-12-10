@@ -6,6 +6,6 @@
 // ============================================================================
 
 window.NG_APP_CONFIG = {
-  supabaseUrl: "https://zxxvbdenhtrtivqqnknb.supabase.co/rest/v1/",
+  supabaseUrl: "https://zxxvbdenhtrtivqqnknb.supabase.co",
   supabaseAnonKey: "sb_publishable_UKx0a1WJwjVqx0ukHENUeg_DvObfVPm"
 };
