@@ -39,23 +39,46 @@ jobs:
           src = "www/icons/icon-512.png"
           if os.path.exists(src):
               img = Image.open(src).convert("RGBA")
-              sizes = {
+              # Sample corner color so Android's adaptive background blends seamlessly
+              r, g, b, _ = img.getpixel((4, 4))
+              bg_hex = f"#{r:02x}{g:02x}{b:02x}"
+
+              legacy_sizes = {
                   "mipmap-mdpi": 48,
                   "mipmap-hdpi": 72,
                   "mipmap-xhdpi": 96,
                   "mipmap-xxhdpi": 144,
                   "mipmap-xxxhdpi": 192,
               }
+              adaptive_sizes = {
+                  "mipmap-mdpi": 108,
+                  "mipmap-hdpi": 162,
+                  "mipmap-xhdpi": 216,
+                  "mipmap-xxhdpi": 324,
+                  "mipmap-xxxhdpi": 432,
+              }
               res_dir = "android/app/src/main/res"
-              for folder, px in sizes.items():
+
+              for folder, px in legacy_sizes.items():
                   out_dir = os.path.join(res_dir, folder)
                   os.makedirs(out_dir, exist_ok=True)
                   resized = img.resize((px, px), Image.LANCZOS)
                   resized.save(os.path.join(out_dir, "ic_launcher.png"))
                   resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-                  fg = img.resize((int(px * 1.5), int(px * 1.5)), Image.LANCZOS)
-                  fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
-              print("Applied permanent Natural Granite logo to all Android launcher icons!")
+
+                  fg_px = adaptive_sizes[folder]
+                  canvas = Image.new("RGBA", (fg_px, fg_px), (r, g, b, 255))
+                  inner_px = int(fg_px * 0.80)
+                  inner = img.resize((inner_px, inner_px), Image.LANCZOS)
+                  offset = (fg_px - inner_px) // 2
+                  canvas.paste(inner, (offset, offset), inner)
+                  canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+              val_dir = os.path.join(res_dir, "values")
+              os.makedirs(val_dir, exist_ok=True)
+              with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
+                  f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{bg_hex}</color>\n</resources>\n')
+              print("Applied full-size Android adaptive icons with background:", bg_hex)
           PYEOF
 
       - name: Sync Web App into Android Project
