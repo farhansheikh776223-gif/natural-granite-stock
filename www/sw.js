@@ -1,4 +1,4 @@
-const CACHE_NAME = "ng-stock-app-v1";
+const CACHE_NAME = "ng-stock-app-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
