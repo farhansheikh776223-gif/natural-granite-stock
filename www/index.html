@@ -319,10 +319,15 @@
       border-radius: var(--radius);
       padding: 13px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .stock-card-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
     .stock-info { min-width: 0; flex: 1; }
     .stock-name {
@@ -380,6 +385,44 @@
       text-transform: uppercase;
       opacity: 0.9;
       margin-top: 2px;
+    }
+    .rate-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .rate-pill {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .rate-pill.disc {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .rate-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #6b7280;
+    }
+    .rate-pill.disc .rate-label {
+      color: #991b1b;
+    }
+    .rate-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 2px;
+    }
+    .rate-pill.disc .rate-val {
+      color: #991b1b;
     }
     .empty-state {
       text-align: center;
@@ -515,7 +558,7 @@
     <div class="login-card">
       <img src="icons/icon-192.png" alt="Natural Granite" class="login-logo" />
       <h1 class="login-title">NATURAL GRANITE</h1>
-      <p class="login-sub">Live Stock Viewer</p>
+      <p class="login-sub">Live Stock &amp; Rates</p>
 
       <label class="field-label" for="accessCodeInput">Access Code</label>
       <input
@@ -539,7 +582,7 @@
           <img src="icons/icon-192.png" alt="NG" class="brand-logo" />
           <div class="brand-text">
             <h1>NATURAL GRANITE</h1>
-            <small id="userSubtitle">Stock Only</small>
+            <small id="userSubtitle">Stock &amp; Rates</small>
           </div>
         </div>
         <div class="topbar-actions">
@@ -695,6 +738,13 @@
         return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
       }
 
+      function formatRupee(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return "—";
+        const rounded = Math.round(n * 100) / 100;
+        return "₹" + rounded.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      }
+
       async function callRpc(fnName, params) {
         if (!SUPABASE_URL || SUPABASE_URL.includes("PASTE_YOUR_") || !SUPABASE_ANON || SUPABASE_ANON.includes("PASTE_YOUR_")) {
           throw new Error("App is not configured yet. Please paste Supabase URL & Key in app-config.js.");
@@ -738,7 +788,7 @@
         els.loginScreen.classList.add("hidden");
         els.appScreen.classList.remove("hidden");
         const roleLabel = state.user && state.user.role === "admin" ? "Owner (Admin)" : "Staff";
-        els.userSubtitle.textContent = state.user ? `${state.user.name} • ${roleLabel}` : "Stock Only";
+        els.userSubtitle.textContent = state.user ? `${state.user.name} • ${roleLabel}` : "Stock & Rates";
         if (state.user && state.user.role === "admin") {
           els.adminBtn.classList.remove("hidden");
         } else {
@@ -814,18 +864,34 @@
             if (item.shadeNo) {
               extras.push(`Shade: ${escapeHtml(item.shadeNo)}`);
             }
+            const unitLabel = escapeHtml(item.unit || "Pcs");
+            const sellStr = formatRupee(item.rate);
+            const discStr = formatRupee(item.lastDiscRate);
+
             return `
               <div class="stock-card">
-                <div class="stock-info">
-                  <div class="stock-name">${escapeHtml(item.name)}</div>
-                  <div class="stock-meta">
-                    <span class="cat-tag">${escapeHtml(item.category || "General")}</span>
-                    ${extras.map((e) => `<span class="extra-tag">${e}</span>`).join("")}
+                <div class="stock-card-top">
+                  <div class="stock-info">
+                    <div class="stock-name">${escapeHtml(item.name)}</div>
+                    <div class="stock-meta">
+                      <span class="cat-tag">${escapeHtml(item.category || "General")}</span>
+                      ${extras.map((e) => `<span class="extra-tag">${e}</span>`).join("")}
+                    </div>
+                  </div>
+                  <div class="stock-qty-box ${boxClass}">
+                    <div class="qty-num">${formatQty(qty)}</div>
+                    <div class="qty-unit">${unitLabel}</div>
                   </div>
                 </div>
-                <div class="stock-qty-box ${boxClass}">
-                  <div class="qty-num">${formatQty(qty)}</div>
-                  <div class="qty-unit">${escapeHtml(item.unit || "Pcs")}</div>
+                <div class="rate-strip">
+                  <div class="rate-pill">
+                    <span class="rate-label">Selling Rate</span>
+                    <span class="rate-val">${sellStr}</span>
+                  </div>
+                  <div class="rate-pill disc">
+                    <span class="rate-label">Last Discounted Rate</span>
+                    <span class="rate-val">${discStr}</span>
+                  </div>
                 </div>
               </div>
             `;
@@ -856,7 +922,6 @@
           showAppScreen();
           if (showFeedback) showToast("Stock refreshed!");
         } catch (err) {
-          // No internet on phone: show last cached stock seamlessly
           state.isOfflineView = true;
           if (state.user) {
             showAppScreen();
@@ -870,7 +935,6 @@
         }
       }
 
-      // ================= LOGIN HANDLER =================
       async function handleLogin() {
         const code = els.accessCodeInput.value.trim();
         if (!code) {
@@ -910,7 +974,6 @@
         }
       }
 
-      // ================= ADMIN STAFF PANEL =================
       async function loadStaffList() {
         els.staffListContainer.innerHTML = `<div style="padding:14px;text-align:center;color:#6b7280;font-size:13px;">Loading users...</div>`;
         try {
@@ -960,7 +1023,6 @@
         }
       }
 
-      // ================= EVENT LISTENERS =================
       els.loginBtn.addEventListener("click", handleLogin);
       els.accessCodeInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") handleLogin();
@@ -1062,19 +1124,16 @@
         }
       });
 
-      // Auto-refresh whenever the user switches back to the app
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && state.code) {
           syncFromCloud(false);
         }
       });
 
-      // Register Service Worker for offline standalone launch
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
 
-      // Boot
       if (state.code && state.user) {
         showAppScreen();
         syncFromCloud(false);
